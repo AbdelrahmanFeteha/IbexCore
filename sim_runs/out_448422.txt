@@ -1,0 +1,28 @@
+Sample 00000000: logits=[0000000F, FFFFFFEB]  pred=00000000  label=00000000
+Sample 00000001: logits=[FFFFFFC0, 0000003C]  pred=00000001  label=00000001
+Sample 00000002: logits=[00000013, FFFFFFE6]  pred=00000000  label=00000000
+Sample Terminating simulation by software request.
+- ../src/lowrisc_ibex_sim_shared_0/./rtl/sim/simulator_ctrl.sv:93: Verilog $finish
+Received $finish() from Verilog, shutting down simulation.
+
+Simulation statistics
+=====================
+Executed cycles:  491334408
+Wallclock time:   922.913 s
+Simulation speed: 532373 cycles/s (532.373 kHz)
+
+Performance Counters
+====================
+Cycles:                     491172610
+NONE:                       0
+Instructions Retired:       299706866
+LSU Busy:                   0
+Fetch Wait:                 0
+Loads:                      0
+Stores:                     0
+Jumps:                      0
+Conditional Branches:       0
+Taken Conditional Branches: 0
+Compressed Instructions:    0
+Multiply Wait:              0
+Divide Wait:                0

@@ -1,0 +1,38 @@
+
+--- Loading dataset ---
+Loaded 10036 files — Cracked: 1800, Intact: 8236
+Split: train=7024, val=1004, test=2008
+    Accuracy: 0.9597  |  F1 (Cracked): 0.8963
+
+Full-precision — Accuracy: 0.9597  |  F1 (Cracked): 0.8963
+Quantizable layers: 6
+
+--- Uniform precision baselines ---
+  All-8bit — Accuracy: 0.9457  |  F1 (Cracked): 0.8669
+  All-4bit — Accuracy: 0.9477  |  F1 (Cracked): 0.8708
+  All-2bit — Accuracy: 0.8207  |  F1 (Cracked): 0.0000
+
+--- DSE: sweeping 729 configurations ---
+  [1/729] config=[2, 2, 2, 2, 2, 2] acc=0.8207 f1=0.0000 cycles=3533704
+  [50/729] config=[2, 2, 4, 8, 4, 4] acc=0.8207 f1=0.0000 cycles=8056720
+  [100/729] config=[2, 4, 2, 8, 2, 2] acc=0.8207 f1=0.0000 cycles=8055688
+  [150/729] config=[2, 4, 8, 4, 4, 8] acc=0.7206 f1=0.4752 cycles=9187232
+  [200/729] config=[2, 8, 4, 4, 2, 4] acc=0.7425 f1=0.4825 cycles=9186192
+  [250/729] config=[4, 2, 2, 2, 8, 2] acc=0.8207 f1=0.0000 cycles=3677960
+  [300/729] config=[4, 2, 8, 2, 2, 8] acc=0.8207 f1=0.0000 cycles=7066400
+  [350/729] config=[4, 4, 2, 8, 8, 4] acc=0.8207 f1=0.0000 cycles=8199952
+  [400/729] config=[4, 4, 8, 8, 4, 2] acc=0.9497 f1=0.8752 cycles=11589384
+  [450/729] config=[4, 8, 4, 4, 8, 8] acc=0.9427 f1=0.8606 cycles=9330464
+  [500/729] config=[8, 2, 2, 4, 4, 4] acc=0.8207 f1=0.0000 cycles=5088784
+  [550/729] config=[8, 2, 8, 4, 2, 2] acc=0.8207 f1=0.0000 cycles=8479240
+  [600/729] config=[8, 4, 4, 2, 4, 8] acc=0.8207 f1=0.0000 cycles=6219296
+  [650/729] config=[8, 8, 2, 2, 2, 4] acc=0.8207 f1=0.0000 cycles=7348752
+  [700/729] config=[8, 8, 4, 8, 8, 2] acc=0.9457 f1=0.8669 cycles=11873800
+
+--- Pareto frontier (by F1) ---
+  config=[2, 4, 4, 4, 2, 2]  acc=0.7410  f1=0.4821  est_cycles=6925192
+  config=[4, 4, 4, 4, 2, 2]  acc=0.9602  f1=0.8972  est_cycles=7066376
+  config=[8, 4, 4, 4, 2, 2]  acc=0.9617  f1=0.9004  est_cycles=7348744
+  config=[4, 4, 8, 4, 2, 2]  acc=0.9626  f1=0.9030  est_cycles=9327368
+  config=[8, 4, 8, 4, 2, 2]  acc=0.9631  f1=0.9039  est_cycles=9609736
+DSE results saved.

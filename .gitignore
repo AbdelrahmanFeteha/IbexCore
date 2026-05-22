@@ -1,9 +1,25 @@
-# Ignore virtual environment directory
+# Virtual environments
 mpq/.venv/
+.venv/
 
-# Ignore Python cache directory
+# Python cache
 mpq/__pycache__/
+__pycache__/
+*.pyc
+*.pyo
 
-# Ignore generated image file
+# Build artifacts
+*.o
+*.d
+
+# Dataset (too large for git)
+Specimens/
+
+# Simulator logs and traces
+trace_core_*.log
+*.vcd
+ibex_simple_system.log
+
+# Generated image file
 mpq/pareto_space.png
 

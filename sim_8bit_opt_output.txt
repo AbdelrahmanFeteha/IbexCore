@@ -1,0 +1,37 @@
+Simulation of Ibex
+==================
+
+Tracing can be toggled by sending SIGUSR1 to this process:
+$ kill -USR1 779402
+TOP.ibex_simple_system.u_top.u_ibex_tracer: Instruction trace disabled.
+
+Simulation running, end by pressing CTRL-c.
+Sample 00000000: logits=[00000048, 00000000]  pred=00000000  label=00000000
+Sample 00000001: logits=[00000044, 00000000]  pred=00000000  label=00000001
+Sample 00000002: logits=[00000049, 00000000]  pred=00000000  label=00000000
+Sample 00000003: logits=[0000004D, 00000000]  pred=00000000  label=00000001
+Terminating simulation by software request.
+- ../src/lowrisc_ibex_sim_shared_0/./rtl/sim/simulator_ctrl.sv:93: Verilog $finish
+Received $finish() from Verilog, shutting down simulation.
+
+Simulation statistics
+=====================
+Executed cycles:  665517695
+Wallclock time:   824.515 s
+Simulation speed: 807163 cycles/s (807.163 kHz)
+
+Performance Counters
+====================
+Cycles:                     665355926
+NONE:                       0
+Instructions Retired:       427931338
+LSU Busy:                   0
+Fetch Wait:                 0
+Loads:                      0
+Stores:                     0
+Jumps:                      0
+Conditional Branches:       0
+Taken Conditional Branches: 0
+Compressed Instructions:    0
+Multiply Wait:              0
+Divide Wait:                0

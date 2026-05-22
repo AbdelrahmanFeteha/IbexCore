@@ -352,12 +352,24 @@ def create_weight_confs(macc_per_layer):
 
 
 # Define a mapping from PyTorch layers to Brevitas layers
+class _QuantAdaptiveAvgPool1d(nn.Module):
+    """AdaptiveAvgPool1d wrapper that re-quantizes output as QuantTensor."""
+    def __init__(self, output_size):
+        super().__init__()
+        self.pool = nn.AdaptiveAvgPool1d(output_size)
+        self.quant = qnn.QuantIdentity(bit_width=8, return_quant_tensor=True)
+
+    def forward(self, x):
+        val = x.value if hasattr(x, 'value') else x
+        return self.quant(self.pool(val))
+
+
 def create_layer_mapping(bit_width):
     mapping = {
-        nn.Conv2d: lambda layer, bw: (qnn.QuantConv2d(in_channels=layer.in_channels, 
-                                                        out_channels=layer.out_channels, 
-                                                        kernel_size=layer.kernel_size, 
-                                                        stride=layer.stride[0], 
+        nn.Conv2d: lambda layer, bw: (qnn.QuantConv2d(in_channels=layer.in_channels,
+                                                        out_channels=layer.out_channels,
+                                                        kernel_size=layer.kernel_size,
+                                                        stride=layer.stride[0],
                                                         padding=layer.padding,
                                                         groups=layer.groups,
                                                         bias=True,
@@ -370,10 +382,10 @@ def create_layer_mapping(bit_width):
                                                         return_quant_tensor=True
                                                         ) if layer.groups != layer.in_channels or layer.groups == 1 else (
                                                             # Special case for depthwise convolutions
-                                        qnn.QuantConv2d(in_channels=layer.in_channels, 
-                                                                out_channels=layer.out_channels, 
-                                                                kernel_size=layer.kernel_size, 
-                                                                stride=layer.stride[0], 
+                                        qnn.QuantConv2d(in_channels=layer.in_channels,
+                                                                out_channels=layer.out_channels,
+                                                                kernel_size=layer.kernel_size,
+                                                                stride=layer.stride[0],
                                                                 padding=layer.padding,
                                                                 groups=layer.groups,
                                                                 bias=True,
@@ -384,6 +396,21 @@ def create_layer_mapping(bit_width):
                                                                 weight_scaling_min_val=2e-16,
                                                                 restrict_scaling_type=RestrictValueType.LOG_FP,
                                                                 return_quant_tensor=True))),
+
+        nn.Conv1d: lambda layer, bw: qnn.QuantConv1d(in_channels=layer.in_channels,
+                                                        out_channels=layer.out_channels,
+                                                        kernel_size=layer.kernel_size[0],
+                                                        stride=layer.stride[0],
+                                                        padding=layer.padding[0],
+                                                        groups=layer.groups,
+                                                        bias=True,
+                                                        cache_inference_bias=True,
+                                                        bias_quant=Int32Bias,
+                                                        weight_bit_width=bw,
+                                                        weight_quant=Int8WeightPerTensorFloat,
+                                                        weight_scaling_min_val=2e-16,
+                                                        restrict_scaling_type=RestrictValueType.LOG_FP,
+                                                        return_quant_tensor=True),
 
         nn.Linear: lambda layer, bw: qnn.QuantLinear(in_features = layer.in_features, 
                                                     out_features = layer.out_features, 
@@ -396,11 +423,13 @@ def create_layer_mapping(bit_width):
                                                     weight_bit_width = bw,
                                                     return_quant_tensor=True),
 
-        nn.ReLU: lambda _, bw: qnn.QuantReLU(bit_width = 8, 
+        nn.ReLU: lambda _, bw: qnn.QuantReLU(bit_width = 8,
                                             return_quant_tensor = True),
 
-        nn.ReLU6: lambda _, bw: qnn.QuantReLU(bit_width = 8, 
+        nn.ReLU6: lambda _, bw: qnn.QuantReLU(bit_width = 8,
                                             return_quant_tensor = True),
+
+        nn.AdaptiveAvgPool1d: lambda layer, _: _QuantAdaptiveAvgPool1d(layer.output_size),
 
         nn.MaxPool2d: lambda layer, _: qnn.QuantMaxPool2d(kernel_size = layer.kernel_size,
                                                         stride = layer.stride,
@@ -461,7 +490,7 @@ def convert_model(module, bit_widths, layer_mapping, layer_idx = [0]):
                 brevitas_module.add_module(name, convert_model(layer, bit_widths, layer_mapping, layer_idx))
         else:
             layer_type = type(layer)
-            if layer_type in [nn.Conv2d, nn.Linear]:
+            if layer_type in [nn.Conv2d, nn.Conv1d, nn.Linear]:
                 bit_width = bit_widths[layer_idx[0]]
                 layer_idx[0] += 1
             else:
@@ -494,8 +523,8 @@ class Quant_Model(nn.Module):
         return F.log_softmax(X, dim = 1)
 
 def _count_layers(submodule, sequential_counts, prefix=''):
-    if isinstance(submodule, nn.Conv2d):
-        # Increment the conv layer count if it's a Conv2d
+    if isinstance(submodule, (nn.Conv2d, nn.Conv1d)):
+        # Increment the conv layer count if it's a Conv2d or Conv1d
         sequential_counts[-1][0] += 1
     elif isinstance(submodule, nn.Linear):
         # Increment the linear layer count if it's a Linear

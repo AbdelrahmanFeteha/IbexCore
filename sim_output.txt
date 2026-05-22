@@ -1,0 +1,7 @@
+Simulation of Ibex
+==================
+
+Tracing can be toggled by sending SIGUSR1 to this process:
+$ kill -USR1 763
+
+Simulation running, end by pressing CTRL-c.
